@@ -1,0 +1,12 @@
+{
+ "item.titanmech.titan_core": "Lõi Titan",
+ "entity.titanmech.mech": "Titan Mech",
+ "key.category.titanmech.mech": "Titan Mech",
+ "key.titanmech.fire": "Súng Gatling (giữ)",
+ "key.titanmech.plasma": "Pháo Plasma",
+ "key.titanmech.spear": "Giáo năng lượng",
+ "key.titanmech.dash": "Lướt",
+ "key.titanmech.shield": "Khiên",
+ "key.titanmech.overdrive": "Quá tải",
+ "key.titanmech.slam": "Dậm đất"
+}
