@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "titanmech",
+  "version": "1.1.0",
+  "name": "Titan Mech",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.titanmech.TitanMech"],
+    "client": ["com.titanmech.client.TitanMechClient"]
+  },
+  "depends": { "fabricloader": ">=0.19.3", "minecraft": "~26.2", "java": ">=25", "fabric-api": "*" }
+}
