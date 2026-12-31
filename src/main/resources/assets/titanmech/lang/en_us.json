@@ -1,0 +1,12 @@
+{
+ "item.titanmech.titan_core": "Titan Core",
+ "entity.titanmech.mech": "Titan Mech",
+ "key.category.titanmech.mech": "Titan Mech",
+ "key.titanmech.fire": "Gatling Cannon (hold)",
+ "key.titanmech.plasma": "Plasma Cannon",
+ "key.titanmech.spear": "Energy Spear",
+ "key.titanmech.dash": "Dash",
+ "key.titanmech.shield": "Shield",
+ "key.titanmech.overdrive": "Overdrive",
+ "key.titanmech.slam": "Ground Slam"
+}
