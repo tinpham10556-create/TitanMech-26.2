@@ -30,7 +30,13 @@ import java.util.List;
 
 public class MechEntity extends Mob {
     public static final int GATLING = 0, PLASMA = 1, SPEAR = 2, SHIELD = 3, OVERDRIVE = 4, SLAM = 5, JET = 6, DASH = 7;
-    public static final int F_FIRE = 1, F_SHIELD = 2, F_JET = 4, F_OVER = 8, F_SPEAR = 16, F_PLASMA = 32, F_LAND = 64;
+    public static final int F_FIRE = 1, F_SHIELD = 2, F_JET = 4, F_OVER = 8, F_SPEAR = 16, F_PLASMA = 32, F_LAND = 64, F_DASH = 128;
+    public static final int A_POWER = 0, A_FIRE = 1, A_JET = 2, A_SHIELD = 3, A_DASH = 4,
+            A_SPIN = 5, A_KICK = 6, A_SPEAR = 7, A_LAND = 8, ANIMS = 9;
+    public final float[] anim = new float[ANIMS];
+    public final float[] animOld = new float[ANIMS];
+    private float spinSpeed;
+    private int lastFlags;
     private static final EntityDataAccessor<Integer> FLAGS =
             SynchedEntityData.defineId(MechEntity.class, EntityDataSerializers.INT);
 
@@ -71,12 +77,8 @@ public class MechEntity extends Mob {
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (isVehicle()) return InteractionResult.PASS;
         if (level() instanceof ServerLevel level) {
-            if (player.isSecondaryUseActive()) {
-                spawnAtLocation(level, TitanMech.CORE);
-                discard();
-            } else {
-                player.startRiding(this);
-            }
+            if (player.isSecondaryUseActive()) { spawnAtLocation(level, TitanMech.CORE); discard(); }
+            else { player.startRiding(this); }
         }
         return InteractionResult.SUCCESS;
     }
@@ -136,7 +138,10 @@ public class MechEntity extends Mob {
     @Override
     public void tick() {
         super.tick();
-        if (!(level() instanceof ServerLevel level)) return;
+        if (!(level() instanceof ServerLevel level)) {
+            animate();
+            return;
+        }
         for (int i = 0; i < cooldown.length; i++) if (cooldown[i] > 0) cooldown[i]--;
 
         if (dropping) {
@@ -171,6 +176,7 @@ public class MechEntity extends Mob {
         }
         if (dashTime > 0) {
             dashTime--;
+            flags |= F_DASH;
             MechFx.at(level, MechFx.ORANGE, position().add(0, 2, 0), 14, 0.9, 0);
             MechFx.at(level, ParticleTypes.CLOUD, position().add(0, 0.4, 0), 5, 0.5, 0.02);
         }
@@ -191,6 +197,37 @@ public class MechEntity extends Mob {
                     + " §bPlasma " + status(PLASMA) + " §fKhiên " + status(SHIELD)
                     + " §cQuá tải " + status(OVERDRIVE)));
         }
+    }
+
+    private static float approach(float value, float target, float step) {
+        return value < target ? Math.min(value + step, target) : Math.max(value - step, target);
+    }
+
+    private void blend(int index, boolean on, float step) {
+        anim[index] = approach(anim[index], on ? 1 : 0, step);
+    }
+
+    private void timed(int index, int rising, int flag, int ticks) {
+        anim[index] = (rising & flag) != 0 ? 1 : Math.max(0, anim[index] - 1f / ticks);
+    }
+
+    private void animate() {
+        System.arraycopy(anim, 0, animOld, 0, ANIMS);
+        int flags = mechFlags();
+        int rising = flags & ~lastFlags;
+        lastFlags = flags;
+        blend(A_POWER, getControllingPassenger() != null, 0.07f);
+        blend(A_FIRE, (flags & F_FIRE) != 0, 0.25f);
+        blend(A_JET, (flags & F_JET) != 0, 0.15f);
+        blend(A_SHIELD, (flags & F_SHIELD) != 0, 0.15f);
+        blend(A_DASH, (flags & F_DASH) != 0, 0.3f);
+        boolean firing = (flags & F_FIRE) != 0;
+        float idleSpin = (flags & F_OVER) != 0 ? 0.25f : 0;
+        spinSpeed = approach(spinSpeed, firing ? 1.15f : idleSpin, firing ? 0.25f : 0.035f);
+        anim[A_SPIN] += spinSpeed;
+        timed(A_KICK, rising, F_PLASMA, 12);
+        timed(A_SPEAR, rising, F_SPEAR, 13);
+        timed(A_LAND, rising, F_LAND, 18);
     }
 
     private String status(int action) {
@@ -248,4 +285,4 @@ public class MechEntity extends Mob {
         super.die(source);
         if (level() instanceof ServerLevel level) { MechFx.explosion(level, position()); playSound(SoundEvents.GENERIC_EXPLODE.value(), 2f, 0.8f); }
     }
-}
+} 
