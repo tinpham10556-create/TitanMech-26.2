@@ -34,6 +34,9 @@ public class MechRenderer extends MobRenderer<MechEntity, MechModel.State, MechM
         Minecraft client = Minecraft.getInstance();
         LivingEntity pilot = mech.getControllingPassenger();
         state.flags = mech.mechFlags();
+for (int i = 0; i < MechEntity.ANIMS; i++) {
+state.anim[i] = Mth.lerp(partialTick, mech.animOld[i], mech.anim[i]);
+}
         state.aim = pilot == null ? 0 : pilot.getXRot() * Mth.DEG_TO_RAD;
         state.cockpit = client.player != null && client.player.getVehicle() == mech
                 && client.options.getCameraType().isFirstPerson();
